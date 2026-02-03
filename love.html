@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For Haneen 🖤</title>
+<style>
+  :root{
+    --bg1:#1b1b1b;
+    --bg2:#000;
+    --accent:#c9a24d;
+    --card-bg: rgba(255,255,255,0.08);
+    --text: #eee;
+  }
+
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Segoe UI", Arial, system-ui;
+    background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+    color:var(--text);
+    text-align:center;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  .screen{
+    display:none;
+    min-height:100vh;
+    padding:40px 20px;
+    box-sizing:border-box;
+    animation:fade .9s ease both;
+  }
+  .active{display:block;}
+  h1{font-size:34px; letter-spacing:1px; margin:0}
+  p{font-size:18px; opacity:0.9}
+  .controls-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+
+  button{
+    margin-top:18px;
+    padding:12px 26px;
+    font-size:16px;
+    border:none;
+    border-radius:30px;
+    background:var(--accent);
+    color:#000;
+    cursor:pointer;
+  }
+  button[type="button"]{ /* only style non-submit buttons similarly */
+  }
+
+  #card{
+    margin:28px auto 0;
+    max-width:380px;
+    background:var(--card-bg);
+    backdrop-filter: blur(8px);
+    border-radius:18px;
+    padding:20px 18px;
+    font-size:20px;
+    min-height:84px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  img.memory{
+    width:220px;
+    border-radius:14px;
+    margin-top:22px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    max-width:85%;
+    height:auto;
+  }
+
+  .heart{
+    position:fixed;
+    bottom:-30px;
+    font-size:18px;
+    pointer-events:none;
+    opacity:0.75;
+    will-change: transform, opacity;
+    transform: translateY(0);
+  }
+
+  @keyframes float{
+    from{transform:translateY(0) scale(1); opacity:0.9}
+    to{transform:translateY(-110vh) scale(.9); opacity:0}
+  }
+  @keyframes fade{
+    from{opacity:0; transform:translateY(15px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+
+  /* prefers-reduced-motion: reduce or remove animations */
+  @media (prefers-reduced-motion: reduce){
+    .heart{display:none}
+    .screen{animation:none}
+  }
+
+  /* simple responsive typography */
+  @media (max-width:420px){
+    h1{font-size:28px}
+    #card{font-size:18px; padding:16px}
+    button{padding:10px 18px}
+  }
+
+  /* small helper for hidden visually but accessible */
+  .sr-only{
+    position:absolute!important;
+    width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Accessible audio controls -->
+<div class="sr-only" aria-hidden="false">
+  <p id="audio-status" aria-live="polite">Audio is paused</p>
+</div>
+
+<audio id="bgm" src="music.mp3" preload="metadata"></audio>
+
+<!-- Screen 1 -->
+<section class="screen active" id="s1" aria-labelledby="title-s1">
+  <h1 id="title-s1">Haneen 🖤</h1>
+  <p>Something calm. Something real.</p>
+  <div class="controls-row">
+    <button type="button" id="startBtn">Start ▶️</button>
+    <button type="button" id="playToggle" aria-pressed="false" aria-label="Play background music">Play music</button>
+    <label style="display:flex;align-items:center;gap:8px;color:var(--text);">
+      <span style="font-size:14px">Vol</span>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Volume"/>
+    </label>
+  </div>
+</section>
+
+<!-- Screen 2 -->
+<section class="screen" id="s2" aria-labelledby="title-s2">
+  <h1 id="title-s2">Just a few words</h1>
+  <div id="card" role="status" aria-live="polite">Tap slowly ✨</div>
+  <div class="controls-row">
+    <button type="button" id="prevMsg" disabled>Previous</button>
+    <button type="button" id="nextMsg">Next</button>
+    <button type="button" id="skipToPhoto">Skip</button>
+  </div>
+</section>
+
+<!-- Screen 3 -->
+<section class="screen" id="s3" aria-labelledby="title-s3">
+  <h1 id="title-s3">A quiet moment 🌙</h1>
+  <img class="memory" src="pic.jpg" alt="A quiet memory" />
+  <p style="margin-top:18px">Some things don’t need many words</p>
+  <div class="controls-row">
+    <button type="button" id="continueBtn">Continue</button>
+    <button type="button" id="backToMsgs">Back</button>
+  </div>
+</section>
+
+<!-- Screen 4 -->
+<section class="screen" id="s4" aria-labelledby="title-s4">
+  <h1 id="title-s4">Happy Valentine’s Day 🖤</h1>
+  <p>
+    You are appreciated more than you realize.<br>
+    Wishing you warmth, calm, and genuine smiles.
+  </p>
+  <div class="controls-row">
+    <button type="button" id="endBtn">Take care</button>
+  </div>
+</section>
+
+<script>
+  // Basic navigation
+  function go(n){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const el = document.getElementById('s'+n);
+    if(el) el.classList.add('active');
+  }
+
+  // Audio controls (play only after user interaction)
+  const bgm = document.getElementById('bgm');
+  const startBtn = document.getElementById('startBtn');
+  const playToggle = document.getElementById('playToggle');
+  const vol = document.getElementById('vol');
+  const audioStatus = document.getElementById('audio-status');
+
+  // set initial volume
+  bgm.volume = Number(vol.value);
+
+  vol.addEventListener('input', () => {
+    bgm.volume = Number(vol.value);
+  });
+
+  async function safePlay(){
+    try{
+      await bgm.play();
+      playToggle.textContent = 'Pause music';
+      playToggle.setAttribute('aria-pressed','true');
+      audioStatus.textContent = 'Audio is playing';
+    }catch(err){
+      // play may fail if browser hasn't allowed audio; keep UI graceful
+      console.warn('Audio play failed:', err);
+      playToggle.textContent = 'Play music';
+      playToggle.setAttribute('aria-pressed','false');
+      audioStatus.textContent = 'Audio is paused';
+    }
+  }
+
+  function safePause(){
+    try{
+      bgm.pause();
+      playToggle.textContent = 'Play music';
+      playToggle.setAttribute('aria-pressed','false');
+      audioStatus.textContent = 'Audio is paused';
+    }catch(e){
+      console.warn('Pause error', e);
+    }
+  }
+
+  // Start button: start audio (if user wants) and go to messages
+  startBtn.addEventListener('click', () => {
+    safePlay();
+    go(2);
+    // focus next message button for keyboard users
+    document.getElementById('nextMsg').focus();
+  });
+
+  playToggle.addEventListener('click', () => {
+    if(bgm.paused) safePlay(); else safePause();
+  });
+
+  // Message flow
+  const msgs = [
+    "Some people bring calm without trying ✨",
+    "Grace shows in the smallest moments 🤍",
+    "Silence feels lighter around you 🌙",
+    "This is just a gentle reminder 🖤",
+    "You are truly valued"
+  ];
+  let i = 0;
+  const card = document.getElementById('card');
+  const nextBtn = document.getElementById('nextMsg');
+  const prevBtn = document.getElementById('prevMsg');
+  const skipBtn = document.getElementById('skipToPhoto');
+  const backToMsgs = document.getElementById('backToMsgs');
+
+  function renderMessage(index){
+    card.textContent = msgs[index] ?? '…';
+    prevBtn.disabled = index <= 0;
+    nextBtn.textContent = (index < msgs.length - 1) ? 'Next' : 'Done';
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if(i < msgs.length - 1){
+      i++;
+      renderMessage(i);
+    } else {
+      // last message -> proceed to photo
+      go(3);
+      document.querySelector('#s3 .memory').focus?.();
+    }
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if(i > 0){
+      i--;
+      renderMessage(i);
+    }
+  });
+
+  skipBtn.addEventListener('click', () => go(3));
+
+  backToMsgs.addEventListener('click', () => {
+    go(2);
+  });
+
+  // initialize
+  renderMessage(0);
+
+  // Continue & end
+  document.getElementById('continueBtn').addEventListener('click', ()=> go(4));
+  document.getElementById('endBtn').addEventListener('click', ()=>{
+    safePause();
+    // show first screen again or keep final
+    go(1);
+  });
+
+  // Floating hearts - considerate & performant
+  (function heartsModule(){
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(prefersReduced) return; // respect user preference
+
+    const MAX_HEARTS = 20;
+    let heartCount = 0;
+    let interval = null;
+
+    function createHeart(){
+      if(heartCount >= MAX_HEARTS) return;
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = '🖤';
+      // random horizontal position
+      const left = Math.random() * 100;
+      h.style.left = left + 'vw';
+      const dur = 5 + Math.random()*4;
+      h.style.animation = `float ${dur}s linear forwards`;
+      h.style.fontSize = (14 + Math.random()*28) + 'px';
+      document.body.appendChild(h);
+      heartCount++;
+      // remove after animation ends
+      h.addEventListener('animationend', () => {
+        h.remove();
+        heartCount = Math.max(0, heartCount - 1);
+      });
+    }
+
+    function startHearts(){
+      if(interval) return;
+      interval = setInterval(createHeart, 700);
+    }
+    function stopHearts(){
+      if(interval){ clearInterval(interval); interval = null; }
+    }
+
+    // pause when page hidden to save resources
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) stopHearts(); else startHearts();
+    });
+
+    // start immediately (user already interacted by pressing Start usually)
+    startHearts();
+  })();
+
+  // Ensure interactive elements are reachable by keyboard (small UX nicety)
+  document.querySelectorAll('button,input,select,textarea').forEach(el=>{
+    if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex','0');
+  });
+
+  // Make sure audio is paused when navigating away/unloading (nice to avoid background playback)
+  window.addEventListener('pagehide', ()=> safePause());
+</script>
+</body>
+</html>
